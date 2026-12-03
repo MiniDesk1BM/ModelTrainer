@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>ModelTrainer – Ollama</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <h1>ModelTrainer</h1>
+  <span class="muted">Personnalisation de modèles Ollama locaux</span>
+</header>
+<div id="status" class="status" role="status" hidden></div>
+
+<main>
+  <aside class="sidebar">
+    <h2>Projets</h2>
+    <ul id="projects"></ul>
+    <p id="noProject" class="muted small" hidden>Aucun projet pour l'instant.</p>
+    <div class="newproject">
+      <input id="newName" placeholder="nom-du-modele" maxlength="64" aria-label="Nom du nouveau projet">
+      <button id="addProject">Créer</button>
+    </div>
+    <p class="muted small">Minuscules, chiffres, « - », « _ » et « . ». Ce nom sera celui du modèle Ollama.</p>
+  </aside>
+
+  <section id="empty" class="card emptystate">
+    <h2>Bienvenue</h2>
+    <p class="muted">Créez un projet à gauche ou sélectionnez-en un pour commencer.</p>
+    <ol class="muted">
+      <li>Choisissez un modèle de base et rédigez un prompt système.</li>
+      <li>Ajoutez des exemples question / réponse.</li>
+      <li>Entraînez, puis testez le modèle dans l'onglet « Tester ».</li>
+    </ol>
+  </section>
+
+  <section id="editor" class="card" hidden>
+    <div class="edithead">
+      <h2 id="title"></h2>
+      <div class="actions">
+        <button id="save" class="secondary" title="Ctrl+S">Enregistrer</button>
+        <button id="train" class="primary">Entraîner</button>
+        <button id="remove" class="danger">Supprimer</button>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="config" role="tab">Configuration</button>
+      <button class="tab" data-tab="examples" role="tab">Exemples <span id="count" class="badge">0</span></button>
+      <button class="tab" data-tab="finetune" role="tab">Fine-tuning LoRA</button>
+      <button class="tab" data-tab="test" role="tab">Tester</button>
+    </nav>
+
+    <div class="panel" data-panel="config">
+      <label>Modèle de base
+        <select id="base"></select>
+      </label>
+      <label>Prompt système
+        <textarea id="system" rows="6" placeholder="Tu es un assistant spécialisé en…"></textarea>
+      </label>
+      <div class="grid3">
+        <label>Température <input id="temperature" type="number" step="0.1" min="0" max="2"></label>
+        <label>Top P <input id="top_p" type="number" step="0.05" min="0" max="1"></label>
+        <label>Contexte (tokens) <input id="num_ctx" type="number" step="256" min="256" max="131072"></label>
+      </div>
+      <p class="muted small">« Entraîner » crée un modèle Ollama à partir du modèle de base, du prompt système et des exemples (les poids ne sont pas modifiés).</p>
+    </div>
+
+    <div class="panel" data-panel="examples" hidden>
+      <div class="toolbar">
+        <button id="addExample" class="secondary">+ Ajouter un exemple</button>
+        <button id="importBtn" class="secondary">Importer JSONL</button>
+        <input id="importFile" type="file" accept=".jsonl,.json" hidden>
+        <a id="exportLink" class="button secondary">Exporter JSONL</a>
+      </div>
+      <p id="noExample" class="muted small" hidden>Aucun exemple. Ajoutez-en ou importez un fichier JSONL.</p>
+      <div id="examples"></div>
+    </div>
+
+    <div class="panel" data-panel="finetune" hidden>
+      <p id="ftInfo" class="muted"></p>
+      <label>Modèle Hugging Face <input id="ftHf" value="unsloth/Llama-3.2-3B-Instruct" maxlength="200"></label>
+      <div class="grid4">
+        <label>Époques <input id="ftEpochs" type="number" min="1" max="50" value="3"></label>
+        <label>Rang LoRA <input id="ftRank" type="number" min="1" max="256" value="16"></label>
+        <label>Learning rate <input id="ftLr" type="number" step="0.00005" min="0.000001" max="0.01" value="0.0002"></label>
+        <label>Séquence max <input id="ftSeq" type="number" step="256" min="256" max="32768" value="2048"></label>
+      </div>
+      <div class="toolbar">
+        <button id="ftStart" class="primary">Lancer le fine-tuning</button>
+        <button id="ftStop" class="danger" hidden>Arrêter</button>
+      </div>
+      <pre id="ftLog" class="log" hidden></pre>
+    </div>
+
+    <div class="panel" data-panel="test" hidden>
+      <div class="toolbar">
+        <label class="grow">Modèle à tester <select id="chatModel"></select></label>
+        <label class="inline"><input id="compare" type="checkbox"> Comparer avec le modèle de base</label>
+      </div>
+      <div id="chat" class="chat" aria-live="polite"></div>
+      <div class="chatbar">
+        <input id="chatInput" placeholder="Votre message… (Entrée pour envoyer)" maxlength="8000" aria-label="Message">
+        <button id="send">Envoyer</button>
+        <button id="reset" class="secondary">Réinitialiser</button>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

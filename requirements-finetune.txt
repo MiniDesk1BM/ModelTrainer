@@ -1,0 +1,5 @@
+# Fine-tuning LoRA (optionnel) — GPU NVIDIA (CUDA) ou AMD (ROCm) requis.
+# Installer d'abord PyTorch dans l'environnement qui lance app.py :
+#   NVIDIA : https://pytorch.org/get-started/locally/
+#   AMD    : voir README (installateur Unsloth, ou PyTorch ROCm + "unsloth[amd]")
+unsloth==2026.11.13
